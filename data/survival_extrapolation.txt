@@ -1,0 +1,13 @@
+m=2 delta=8 h=0.01
+  L=80,160,320: values 1.078285 1.056688 1.050656  difference ratio 3.581  Richardson(L^-2) 1.048646
+  L=160,320,640: values 1.056688 1.050656 1.049065  difference ratio 3.791  Richardson(L^-2) 1.048535
+  L=320,640,1280: values 1.050656 1.049065 1.048657  difference ratio 3.896  Richardson(L^-2) 1.048521
+m=2 delta=8 h=0.02
+m=3 delta=1 h=0.01
+  L=80,160,320: values 2.323098 2.308380 2.303253  difference ratio 2.871  Richardson(L^-2) 2.301544
+  L=160,320,640: values 2.308380 2.303253 2.301703  difference ratio 3.307  Richardson(L^-2) 2.301186
+  L=320,640,1280: values 2.303253 2.301703 2.301274  difference ratio 3.614  Richardson(L^-2) 2.301131
+m=2 delta=1 h=0.01
+  L=80,160,320: values 2.249393 2.229818 2.223365  difference ratio 3.034  Richardson(L^-2) 2.221214
+  L=160,320,640: values 2.229818 2.223365 2.221488  difference ratio 3.439  Richardson(L^-2) 2.220863
+  L=320,640,1280: values 2.223365 2.221488 2.220981  difference ratio 3.698  Richardson(L^-2) 2.220812

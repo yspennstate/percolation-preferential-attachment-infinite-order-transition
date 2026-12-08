@@ -1,0 +1,472 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{xurl}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Pb}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\rise}[2]{(#1)^{\uparrow #2}}
+\newcommand{\fall}[2]{(#1)_{\downarrow #2}}
+
+\title[Near-critical percolation on preferential attachment]{Infinite-order percolation transition and a $\sqrt n/\log n$ bound in the critical window of preferential attachment with fixed out-degree}
+
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}
+\email{yitzchak.shmalo@mail.huji.ac.il}
+
+\begin{document}
+
+\begin{abstract}
+We study bond percolation with retention probability $p$ on the affine preferential attachment model in which every vertex arrives with $m\ge2$ edges and attaches to earlier vertices with probability proportional to degree plus $\delta>0$. Hazra, van der Hofstad and Ray identified the critical value $p_c$. With $D=2m+\delta$, $\chi=(m+\delta)/D$, $\eta=\chi-\frac12$ and $S=\sqrt{m(m-1)(m+\delta)(m+1+\delta)}/D$, we prove that the transition has infinite order: the density $\zeta(p)$ of the giant component satisfies $\sqrt{p-p_c}\,\log\zeta(p)\to-\pi/(2\sqrt{2\eta S})$ as $p\downarrow p_c$, and more precisely $-\frac12L(p)-3\log L(p)-O(1)\le\log\zeta(p)\le-\frac12L(p)+O(1)$ for an explicit width $L(p)$ at which a killed mean operator of the P\'olya point tree has spectral radius one. In the finite graph, for the collapsed model of van der Hofstad's Saint-Flour notes and for two sequential variants, the expected size of the largest component is $O(\sqrt n/\log n)$ whenever $\limsup_n(p_n-p_c)(\log n)^2<\lambda_*=\pi^2/(2\eta S)$, in particular at $p_c$. This is the upper half of the critical-window picture asked for in Open Problem~4.4 of those notes; the matching lower bound and the behaviour at and above $\lambda_*$ remain open. The proofs bound the probability of a prescribed set of edges in the dependent graph by an exact reverse sweep over the attachment steps and compare path counts with an explicit positive supersolution of the killed mean operator.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Fix an integer $m\ge2$ and $\delta>0$. In the preferential attachment model with fixed out-degree, vertices arrive one at a time; vertex $v$ brings $m$ edges and attaches each of them to an earlier vertex $u$ with probability proportional to the current degree of $u$ plus $\delta$. Bond percolation with retention probability $p$ keeps every edge independently with probability $p$. Van der Hofstad's Saint-Flour lecture notes pose the problem of describing this phase transition~\cite[Open Problem~4.4, p.~212]{vdH17}: ``Investigate the percolation phase transition on the preferential attachment model $(\mathrm{PA}^{(m,\delta)}_t)_{t\ge1}$ with $\delta>0$ \dots\ What is the scaling of the largest critical cluster sizes, and what is the width of the scaling window.'' The notes describe the barely subcritical, critical and barely supercritical regimes through the ratio of the two largest clusters~\cite[(4.1.12)--(4.1.14), p.~154]{vdH17}.
+
+Hazra, van der Hofstad and Ray~\cite[Theorem~1.2]{HvdHR} proved that for $\delta>0$ the largest component of the percolated graph has $|\mathcal C_{\max}(p)|/n\to\zeta(p)$ in probability, where $\zeta(p)$ is the survival probability of the percolated P\'olya point tree, and that $\zeta(p)>0$ if and only if $p>p_c$, with
+\begin{equation}\label{eq:pc}
+ p_c=\frac{\delta}{2\big(m(m+\delta)+\sqrt{m(m-1)(m+\delta)(m+1+\delta)}\big)} .
+\end{equation}
+They conjectured that the transition has infinite order for every admissible $\delta$~\cite[Section~2.5]{HvdHR}, as does Ray's thesis~\cite[Discussion]{Ray24}, and van der Hofstad's survey records that infinite-order transitions are known for related growing graphs ``but not yet for preferential attachment models with fixed out-degrees''~\cite[Section~3.2]{vdH25}.
+
+\subsection*{Notation}
+Put
+\[
+ D=2m+\delta,\quad \chi=\frac{m+\delta}{D}\in(\tfrac12,1),\quad \eta=\chi-\tfrac12=\frac{\delta}{2D},
+\]
+\[
+ A=\frac{m(m+\delta)}{D},\quad B=\frac{m(m+1+\delta)}{D},\quad C=\frac{(m-1)(m+\delta)}{D},\quad S=\sqrt{BC}.
+\]
+Then $p_c=\eta/(A+S)$, which is~\eqref{eq:pc}. Put $\lambda_*=\pi^2/(2\eta S)$. For $p_c<p<1$ with $p^2S^2>(\eta-pA)^2$ let
+\begin{equation}\label{eq:L}
+ d=\eta-pA,\qquad k=\sqrt{p^2S^2-d^2}>0,\qquad L(p)=\frac{\pi-\arccos(d/(pS))}{k};
+\end{equation}
+when $d>0$, i.e.\ $p<\eta/A$, this is $L(p)=(\pi-\arctan(k/d))/k$.
+By Proposition~\ref{prop:operator}, $L(p)$ is the length of the interval of log-ages on which the mean operator of the percolated P\'olya point tree, killed outside the interval, has spectral radius one; $L$ is strictly decreasing near $p_c$, with inverse $p_L$, and
+\begin{equation}\label{eq:pL}
+ p_L=p_c+\frac{\lambda_*}{L^2}-\frac{2\lambda_*}{d_cL^3}+O(L^{-4}),\qquad d_c=\eta-p_cA=p_cS .
+\end{equation}
+
+\subsection*{Results}
+The first theorem gives the order of the transition.
+
+\begin{theorem}\label{thm:giant}
+There is a constant $C$ such that, for $p>p_c$ close enough to $p_c$,
+\[
+ -\tfrac12L(p)-3\log L(p)-C\ \le\ \log\zeta(p)\ \le\ -\tfrac12L(p)+C .
+\]
+In particular
+\[
+ \lim_{p\downarrow p_c}\sqrt{p-p_c}\,\log\zeta(p)=-\frac{\pi}{2\sqrt{2\eta S}},
+\]
+$\zeta$ vanishes at $p_c$ faster than any power of $p-p_c$, and for each of the models (a), (b) and (d) of Section~\ref{sec:models}, started from an initial graph as in~\cite[Section~1.2]{HvdHR} (one of the two vertices has degree at most $m$), $\lim_{p\downarrow p_c}\sqrt{p-p_c}\,\log\big(\lim_{n\to\infty}|\mathcal C_{\max}(p)|/n\big)=-\pi/(2\sqrt{2\eta S})$, the inner limit being in probability.
+\end{theorem}
+
+The second theorem concerns the finite graph near $p_c$.
+
+\begin{theorem}\label{thm:window}
+Let $G_n$ be model (a), (b) or (d) of Section~\ref{sec:models} on $n$ vertices, started from any graph on two vertices with finitely many edges; model (a) started from $\mathrm{PA}^{(m,\delta)}_2$ is the collapsed model $\mathrm{PA}^{(m,\delta)}_n$ of~\cite{vdH17}. Let $p_n\in[0,1]$ satisfy
+\[
+ \limsup_{n\to\infty}\,(p_n-p_c)(\log n)^2<\lambda_* .
+\]
+Then there is $M<\infty$ such that $\E|\mathcal C_{\max}(G_n(p_n))|\le M\sqrt n/\log n$ for all $n\ge3$. In particular $|\mathcal C_{\max}|=O_\Pb(\sqrt n/\log n)$ at $p_n=p_c$ and throughout this range, and the same bound holds for the $j$-th largest component for every $j$.
+\end{theorem}
+
+Theorem~\ref{thm:window} is one half of an answer to the question of~\cite{vdH17} about the scaling of the largest critical clusters and the width of the window: it shows that the scale $\sqrt n/\log n$ is not exceeded anywhere below the line $p_c+\lambda_*/(\log n)^2$. It does not show that this scale is attained, and it says nothing at or above that line; see the open problems at the end of the paper. Numerically, the $L^{-3}$ term in~\eqref{eq:pL} is large (Remark~\ref{rem:params}), so at accessible sizes the relevant location is $p_{\log n}$ rather than $p_c+\lambda_*/(\log n)^2$.
+
+\subsection*{Prior work and what is new}
+The threshold~\eqref{eq:pc}, the identification of $1/p_c$ as the spectral radius of the mean offspring operator and the mean kernel used below are due to Hazra, van der Hofstad and Ray~\cite[Theorems~1.2 and~2.5, (2.14)--(2.15)]{HvdHR}; the P\'olya point tree is the local limit of Berger, Borgs, Chayes and Saberi~\cite{BBCS14}, see also~\cite[Section~5.3]{vdH24}. Infinite-order transitions with giant density $\exp(-c/\sqrt{p-p_c})$ were proved for the uniformly grown random graph by Bollob\'as, Janson and Riordan~\cite{BJR05}, for the growing $m$-out graph, in which each vertex joins $m$ uniformly chosen earlier vertices, by Bollob\'as and Riordan~\cite{BR05}, for Bernoulli preferential attachment by Eckhoff, M\"orters and Ortgiese~\cite[Theorem~1.1]{EMO18} (percolation version), and for inhomogeneous random graphs of preferential attachment type by Leifhelm~\cite{Lei24}, as recorded in~\cite[(2.4)]{JMM25}. For the LCD model, i.e.\ preferential attachment with fixed out-degree $m\ge2$ and $\delta=0$, where $p_c=0$, Riordan~\cite{Rio05} proved $\zeta(p)=\exp(-(c_m+o(1))/p)$ with $c_m=\frac12\log\frac{m+1}{m-1}$ (see~\cite[Section~1]{EMO18}), and Alimohammadi, Borgs and Saberi~\cite{ABS23} proved an infinite-order transition at $\delta=0$ for the version with independent edge choices~\cite[Section~2.5]{HvdHR}. Apart from the $m$-out graph, the LCD model and Bernoulli preferential attachment, whose connection probabilities depend on the current in-degrees, edges in the models above are independent given the vertex set. Jorritsma, Maillard and M\"orters~\cite{JMM25} determined the critical window of the independent-edge graphs with $p_{ij}\approx\beta i^{-\gamma}j^{\gamma-1}$: width $(\log n)^{-2}$, largest component of order $\sqrt n/\log n$ when $4\beta_c(\beta_n-\beta_c)(\log n)^2$ stays below $\pi^2$~\cite[Theorem~2.2 and Corollary~2.4]{JMM25}, a typical cluster tail of order $1/(k\log^2k)$~\cite[Theorem~2.8]{JMM25}, finite susceptibility~\cite[Theorem~2.10]{JMM25}, and a conjectured barely supercritical law~\cite[Conjecture~2.6]{JMM25}; they expect genuine preferential attachment graphs to behave in the same way. For the CHKNS model Durrett~\cite{Dur03} proved connectivity estimates at the critical value which, as recorded in~\cite[Section~1]{JMM25}, bound the expected size of the component of the first vertex by $O(\sqrt n/\log n)$. Below criticality, Banerjee, Bhamidi, van der Hofstad and Ray~\cite{BBvdHR25} found the polynomial size of the largest components for uniform attachment with $m=2$~\cite[Theorem~3.2]{vdH25}, and M\"orters and Schleicher~\cite{MS26} did so for independent-edge graphs of preferential attachment type. For degree exponent $\tau\in(2,3)$, for the inhomogeneous random graph with preferential attachment kernel, M\"orters and Sch\"atze~\cite[Theorem~1]{MSch26} describe a window at vanishing retention with largest component of order $\sqrt n$.
+
+What is new here is the following. Theorem~\ref{thm:giant} proves the infinite-order transition conjectured in~\cite[Section~2.5]{HvdHR} for preferential attachment with fixed out-degree and $\delta>0$ (the case $\delta=0$, where $p_c=0$, is due to Riordan~\cite{Rio05} for the LCD model), with the explicit constant $\pi/(2\sqrt{2\eta S})$ and with an upper bound $\zeta(p)\le Ce^{-L(p)/2}$ of the exact exponential order. For preferential attachment with fixed out-degree the known results locate $p_c$ and give the limit $\zeta(p)$ at fixed $p$~\cite{HvdHR}; Theorem~\ref{thm:window} bounds the largest component on the scale $\sqrt n/\log n$ throughout $\limsup(p_n-p_c)(\log n)^2<\lambda_*$, and is the fixed-out-degree counterpart of the upper half of~\cite[Theorem~2.2]{JMM25}, with the same endpoint after the change of parameters $4\beta_c(\beta-\beta_c)\leftrightarrow2\eta S(p-p_c)$. The new ingredient is Lemma~\ref{lem:sweep}, which handles the dependence between the $m$ edges of a vertex and between successive vertices (including self-loops in the collapsed model) without any loss in the exponents. The lower bound of order $\sqrt n/\log n$, the endpoint and the barely supercritical regime are not proved here.
+
+\section{Models and the P\'olya point tree}\label{sec:models}
+
+\subsection{The graphs}
+Write $\rise{z}{b}=z(z+1)\cdots(z+b-1)$ and $\fall{z}{b}=z(z-1)\cdots(z-b+1)$, both equal to $1$ for $b=0$. Start from a graph on vertices $1,2$ with degrees $g_1,g_2$ (self-loops count twice) and put $g=g_1+g_2$. Vertex $v\ge3$ arrives with $m$ stubs $(v,1),\dots,(v,m)$, placed in this order; stubs are ordered lexicographically. Write $d_u(v,j-1)$ for the degree of $u$ just before stub $(v,j)$ is placed and $W_u=d_u(v,j-1)+\delta$ for the weight of an earlier vertex $u<v$. Stub $(v,j)$ attaches to $u<v$ with probability $W_u/c_{v,j}$ and forms a self-loop at $v$ with probability $\sigma_{v,j}/c_{v,j}$, where
+\begin{align*}
+ \text{(d)}\quad & c_{v,j}=g+2\delta+D(v-3)+(j-1), && \sigma_{v,j}=0,\\
+ \text{(b)}\quad & c_{v,j}=g+2\delta+D(v-3)+2(j-1)+\tfrac{(j-1)\delta}m, && \sigma_{v,j}=d_v(v,j-1)+\tfrac{(j-1)\delta}m,\\
+ \text{(a)}\quad & c_{v,j}=g+2\delta+D(v-3)+2(j-1)+1+\tfrac{j\delta}m, && \sigma_{v,j}=d_v(v,j-1)+1+\tfrac{j\delta}m .
+\end{align*}
+These are the models (d), (b) and (a) of Hazra, van der Hofstad and Ray, with the normalising constants~\cite[(1.7), (1.5), (1.3)]{HvdHR}. (In~\cite[(1.2)]{HvdHR} the self-loop weight of model (a) lacks the term $1$; the normalisation~\cite[(1.3)]{HvdHR} requires it.) In each case $\sum_{u<v}W_u+\sigma_{v,j}=c_{v,j}$. Model (a) is the collapsed model: if vertices $1,\dots,mt$ of $\mathrm{PA}^{(1,\delta/m)}_{mt}$, in which a new vertex attaches to itself with probability proportional to $1+\delta/m$ and to an earlier vertex with probability proportional to its degree plus $\delta/m$~\cite[(1.3.48)]{vdH17}, are collapsed in consecutive groups of $m$, then conditionally on the first two collapsed vertices the result is model (a) with $g=4m$. Self-loops do not affect components. Bond percolation keeps each edge independently with probability $p$; $G_n(p)$ denotes the result.
+
+We use only three properties of these models.
+\begin{itemize}
+\item[(P1)] The $c_{v,j}$ are deterministic and $|c_{v,j}-Dv|\le\beta$ for a constant $\beta$.
+\item[(P2)] $0\le\sigma_{v,j}\le 2m+\delta$, since $d_v(v,j-1)\le2(j-1)$.
+\item[(P3)] When vertex $v$ is completed its weight is $m+\delta+\ell_v$, where $\ell_v$ is its number of self-loops, and the weight increases by one with every later edge attached to $v$.
+\end{itemize}
+
+\subsection{The P\'olya point tree and its mean operator}
+We use the description of~\cite[Section~2.2]{HvdHR}. Every node of the P\'olya point tree has an age in $(0,1]$; we use the log-age $x=-\log(\text{age})\in[0,\infty)$, so that $0$ is the youngest end. Non-root nodes have a type $O$ (older than the parent) or $Y$ (younger). A node of type $O$ has $m$ older children and strength $\Gamma\sim\mathrm{Gamma}(m+\delta+1,1)$; a node of type $Y$ has $m-1$ older children and $\Gamma\sim\mathrm{Gamma}(m+\delta,1)$; the root has a uniform age, $m$ older children and $\Gamma\sim\mathrm{Gamma}(m+\delta,1)$~\cite[Section~5.3]{vdH24}. The older children of a node at log-age $x$ have independent log-ages $x+E_i$ with $E_i$ exponential of rate $\chi$ (the age is multiplied by $U^{1/\chi}$, $U$ uniform), and its younger children form, given $\Gamma$, a Poisson process on $[0,x]$ with intensity $(1-\chi)\Gamma e^{(1-\chi)(x-y)}\,dy$; this is~\cite[(2.7)]{HvdHR} in log-ages. The root has log-age of density $e^{-x}$. Strengths, children and percolation marks of distinct nodes are independent given their types and ages.
+
+In the percolated tree each edge is kept with probability $p$, and the open cluster of the root is again a branching process. Let
+\[
+ c_{OO}=A,\quad c_{OY}=B,\quad c_{YO}=C,\quad c_{YY}=A,
+\]
+which is~\cite[(2.15)]{HvdHR}. The expected number of children of a node of type $s$ at log-age $x$ in $dy$ is $c_{sO}e^{-\chi(y-x)}dy$ for $y>x$ (type $O$) and $c_{sY}e^{(1-\chi)(x-y)}dy$ for $y<x$ (type $Y$): indeed $m\chi=A$, $(m-1)\chi=C$, $(m+\delta+1)(1-\chi)=B$ and $(m+\delta)(1-\chi)=A$. This is the kernel~\cite[(2.14)]{HvdHR} written in log-ages. For $L>0$ and nonnegative $f=(f_O,f_Y)$ on $[0,L]$ let
+\begin{equation}\label{eq:T}
+ (T_Lf)_s(x)=c_{sO}\int_x^Le^{-\chi(y-x)}f_O(y)\,dy+c_{sY}\int_0^xe^{(1-\chi)(x-y)}f_Y(y)\,dy ,\qquad s\in\{O,Y\}.
+\end{equation}
+Then $pT_L$ is the mean operator of the percolated tree killed outside $[0,L]$: $((pT_L)^j1)_s(x)$ is the expected number of generation-$j$ descendants of a node $(x,s)$ whose ancestral line stays in $[0,L]$.
+
+\section{The killed mean operator}
+
+\begin{proposition}\label{prop:operator}
+\begin{enumerate}
+\item The function $L$ of~\eqref{eq:L} is continuous and strictly decreasing on $(p_c,p_1]$ for some $p_1>p_c$, and $L(p)\to\infty$ as $p\downarrow p_c$. Its inverse $p_L$, defined for $L\ge L_1$, satisfies~\eqref{eq:pL}; in particular $p_L-p_{L+1}=2\lambda_*L^{-3}+O(L^{-4})$ and $\sqrt{p-p_c}\,L(p)\to\pi/\sqrt{2\eta S}$.
+\item For $L\ge L_1$ let $p=p_L$ and $d,k$ as in~\eqref{eq:L}. The functions
+\[
+ U(x)=\frac{\sin(k(L-x))}{\sin(kL)},\qquad V(x)=\frac{pC\sin(kx)}{k}
+\]
+are positive on $(0,L)$ and solve $U'=dU-pBV$, $V'=pCU-dV$, $U(L)=0$, $V(0)=0$. The function
+\[
+ h_s(x)=e^{x/2}\,p\,\big(c_{sO}U(x)+c_{sY}V(x)\big),\qquad s\in\{O,Y\},\ x\in[0,L],
+\]
+is positive and satisfies $p\,T_Lh=h$. Consequently $p'T_Lh=(p'/p_L)h$ for every $p'\ge0$. Since $h$ is continuous and bounded above and below by positive constants on $[0,L]$, $(pT_L)^jh=h$ implies that the spectral radius of $p_LT_L$ on $C([0,L])^2$ is $1$.
+\item There are constants $0<c_0\le C_0$ such that for all $L\ge L_1$ and $x\in[0,L]$
+\[
+ c_0e^{x/2}\le h_s(x)\le C_0\min(1+x,1+L-x)\,e^{x/2},\qquad \|h\|_\infty\le 2C_0e^{L/2}.
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) The polynomial $k^2=p^2S^2-(\eta-pA)^2=(p(A+S)-\eta)(\eta-p(A-S))$ vanishes at $p_c=\eta/(A+S)$ and equals $2\eta S(p-p_c)-(A^2-S^2)(p-p_c)^2$, since $\eta-p_c(A-S)=2\eta S/(A+S)$. Hence near $p_c$ the retention $p$ is an analytic function of $k^2$ with $p-p_c=k^2/(2\eta S)+O(k^4)$, and $d=d_c+O(k^2)$ with $d_c=\eta-p_cA=p_cS>0$. As $d>0$ near $p_c$, there $\arccos(d/(pS))=\arctan(k/d)$, and since $\arctan(z)=z+O(z^3)$, $kL(p)=\pi-k/d+O(k^3)$, i.e.\ $L=\pi/k-1/d_c+O(k^2)$, which is strictly decreasing in $k$ for small $k$, and $k$ is increasing in $p$. Inverting, $k=\pi/(L+1/d_c)+O(L^{-3})$, so $k^2=\pi^2L^{-2}-2\pi^2d_c^{-1}L^{-3}+O(L^{-4})$ and~\eqref{eq:pL} follows from $p-p_c=k^2/(2\eta S)+O(k^4)$. The last two statements follow from~\eqref{eq:pL} and from $L\sim\pi/k$, $k^2\sim2\eta S(p-p_c)$.
+
+(2) Since $kL=\pi-\arccos(d/(pS))\in(0,\pi)$, $U$ and $V$ are positive on $(0,L)$, and $\sin(kL)=k/\sqrt{k^2+d^2}=k/(pS)$, $\cot(kL)=-d/k$. Thus $U(0)=1$, $U'(0)=-k\cot(kL)=d$, $V'(0)=pC$; both functions solve $f''=-k^2f$, and so does any solution of the linear system, whose matrix $\left(\begin{smallmatrix}d&-pB\\pC&-d\end{smallmatrix}\right)$ squares to $(d^2-p^2BC)I=-k^2I$. The solution of the system with $(U,V)(0)=(1,0)$ has $U'(0)=d$ and $V'(0)=pC$, so it equals $(U,V)$. Put $g_s=e^{-x/2}h_s=p(c_{sO}U+c_{sY}V)$, so $g_O=p(AU+BV)$, $g_Y=p(CU+AV)$. The system gives $(e^{-\eta x}U)'=-e^{-\eta x}g_O$ and $(e^{\eta x}V)'=e^{\eta x}g_Y$, and with $U(L)=0$, $V(0)=0$,
+\begin{equation}\label{eq:UV}
+ U(x)=\int_x^Le^{-\eta(y-x)}g_O(y)\,dy,\qquad V(x)=\int_0^xe^{-\eta(x-y)}g_Y(y)\,dy .
+\end{equation}
+Substituting $h=e^{y/2}g$ in~\eqref{eq:T} and using $\chi-\frac12=\eta=\frac12-(1-\chi)$,
+\[
+ (T_Lh)_s(x)=e^{x/2}\Big(c_{sO}\int_x^Le^{-\eta(y-x)}g_O\,dy+c_{sY}\int_0^xe^{-\eta(x-y)}g_Y\,dy\Big)=e^{x/2}\big(c_{sO}U+c_{sY}V\big),
+\]
+so $pT_Lh=h$. At the endpoints $g_O(0)=pA$, $g_Y(0)=pC$ and $g_s(L)=pc_{sY}V(L)>0$, so $h>0$ on $[0,L]$.
+
+(3) $U$ and $V$ are concave on $[0,L]$, as $U''=-k^2U\le0$ and $V''=-k^2V\le0$. At $x=0$, $U+V=1$; at $x=L$, $U+V=pC\sin(kL)/k=C/S=\sqrt{C/B}$. Moreover $|U'|\le k/\sin(kL)=pS$ and $|V'|\le pC$, which are bounded. Hence $U+V\le1+(pS+pC)x$ and $U+V\le\sqrt{C/B}+(pS+pC)(L-x)$, while concavity gives $U+V\ge\min(1,\sqrt{C/B})$. Since $p\min(A,B,C)(U+V)\le g_s\le p\max(A,B,C)(U+V)$ and $p_c\le p\le p_{L_1}$, the two bounds on $h$ follow; finally $\max_x(1+L-x)e^{x/2}=2e^{(L-1)/2}$.
+\end{proof}
+
+\begin{remark}\label{rem:params}
+For $(m,\delta)=(2,8)$ one has $p_c=0.114835622795748$ (the two expressions $\eta/(A+S)$ and~\eqref{eq:pc} agree to $3\cdot10^{-17}$), $\lambda_*=11.9774$, $d_c=0.141941$ and $-2\lambda_*/d_c=-168.77$. Inverting~\eqref{eq:L} by bisection, $(p_L-p_c-\lambda_*/L^2)L^3=-103.0,\,-146.5,\,-168.0$ at $L=20,\,80,\,2560$, in agreement with~\eqref{eq:pL}. The correction is large at accessible sizes: for $n=2^{22}$ and $L=\log n=15.249$ the retention $p_{\log n}=0.14058$ at which $p\,T_{\log n}$ has spectral radius one corresponds to $(p-p_c)(\log n)^2=0.4998\lambda_*$, so the retention $p_c+0.6\lambda_*/(\log n)^2=0.14574$ already lies beyond it; for $(m,\delta)=(3,\tfrac12)$ the coefficient is $-2\lambda_*/d_c=-9280$ and $p_{\log n}$ at $n=2^{22}$ sits at $0.105\lambda_*$ (here $p_{\log n}>\eta/A$, so $d<0$). These numbers are produced by \texttt{code/params.py}, output in \texttt{data/params.txt}.
+\end{remark}
+
+\section{The largest component in the window: proof of Theorem~\ref{thm:window}}
+
+\subsection{Prescribed edges}
+For a stub $\tau=(v,j)$ write $v(\tau)=v$ and $c_\tau=c_{v,j}$. Put $w=m+\delta$, $w_u=w$ for $u\ge3$, $w_u=g_u+\delta$ for $u\in\{1,2\}$, and $\rho=(2m+\delta)/(m+\delta)\ge1$.
+
+\begin{lemma}\label{lem:sweep}
+Let $F$ be a finite set of pairs $(\tau,u)$, where $\tau$ is a stub, $u<v(\tau)$, and the stubs are distinct. Let $f_u$ be the number of pairs in $F$ with second entry $u$. In each of the models (a), (b), (d), conditionally on the initial graph,
+\[
+ \Pb\big(\text{for all }(\tau,u)\in F,\ \tau\text{ attaches to }u\big)\le\prod_u\rise{w_u}{f_u}\prod_{((v,j),u)\in F}\Pi(u;v,j),
+\]
+\[
+ \Pi(u;v,j)=\frac1{c_{v,j}}\Big(\prod_{l=1}^m\Big(1+\frac\rho{c_{u,l}}\Big)\Big)^{\mathbf 1\{u\ge3\}}\prod_{r=\max(u+1,3)}^{v}\prod_{l=1}^m\Big(1+\frac1{c_{r,l}}\Big).
+\]
+\end{lemma}
+
+\begin{proof}
+For a stub $\tau$ let $\mathcal F_\tau$ be the $\sigma$-field generated by the graph just before $\tau$ is placed, and $b_u(\tau)$ the number of pairs $(\tau',u)\in F$ with $\tau'\ge\tau$. Define running weights at $\tau$: $R_u(\tau)$ is the weight $W_u$ if $u<v(\tau)$, $R_u(\tau)=w+\ell_u(\tau)$ if $u=v(\tau)$, where $\ell_u(\tau)$ counts the self-loops among the stubs of $u$ before $\tau$, and $R_u(\tau)=w$ if $u>v(\tau)$. By (P3) the running weight of $u$ just after its last stub equals its weight when it becomes an earlier vertex, so $R_u$ changes only when a stub attaches to $u$ (or forms a self-loop at $u=v(\tau)$), and then by one. Call a pair $(\tau',u)\in F$ outstanding at $\tau$ if $\tau'>\tau$ and $u\le v(\tau)$, and put $\rho_{u,\tau}=\rho$ if $u=v(\tau)$, $\rho_{u,\tau}=1$ otherwise. We show by backward induction over the stubs that
+\begin{equation}\label{eq:induct}
+ \E\Big[\prod_{(\tau',u)\in F,\ \tau'\ge\tau}\mathbf 1\{\tau'\to u\}\,\Big|\,\mathcal F_\tau\Big]\le Q_\tau\prod_u\rise{R_u(\tau)}{b_u(\tau)},
+\end{equation}
+where $Q_\tau=\prod_{(\tau',u)\in F,\tau'\ge\tau}c_{\tau'}^{-1}\prod_{\tau''}(1+\rho_{u,\tau''}/c_{\tau''})$, the inner product over stubs $\tau\le\tau''<\tau'$ at which $(\tau',u)$ is outstanding. After the last stub both sides equal $1$. Suppose~\eqref{eq:induct} holds at the stub $\tau^+$ following $\tau$, and let $v=v(\tau)$. Since $(z+1)^{\uparrow b}=z^{\uparrow b}(1+b/z)$:
+
+If no pair of $F$ has stub $\tau$, then $b(\tau^+)=b(\tau)$ and, conditionally on $\mathcal F_\tau$, $\tau$ attaches to $u<v$ with probability $W_u/c_\tau$ (raising $R_u$ by one) and forms a self-loop with probability $\sigma_{v,j}/c_\tau$ (raising $R_v$ by one). Hence, using $\sum_{u<v}W_u+\sigma_{v,j}=c_\tau$ and (P2) with $R_v\ge w$,
+\[
+ \E\Big[\prod_u\rise{R_u(\tau^+)}{b_u}\Big|\mathcal F_\tau\Big]=\prod_u\rise{R_u(\tau)}{b_u}\Big(1+\sum_{u<v}\frac{b_u}{c_\tau}+\frac{\sigma_{v,j}}{R_v}\frac{b_v}{c_\tau}\Big)\le\prod_u\rise{R_u(\tau)}{b_u}\prod_{\text{outstanding}}\Big(1+\frac{\rho_{u,\tau}}{c_\tau}\Big),
+\]
+because $\sigma_{v,j}/R_v\le\rho$ and $1+\sum x_i\le\prod(1+x_i)$ for $x_i\ge0$. With the tower property this gives~\eqref{eq:induct} at $\tau$.
+
+If $(\tau,u_0)\in F$, then $b_{u_0}(\tau)=b_{u_0}(\tau^+)+1$ and
+\begin{align*}
+ \E\Big[\mathbf 1\{\tau\to u_0\}\prod_u\rise{R_u(\tau^+)}{b_u(\tau^+)}\Big|\mathcal F_\tau\Big]&=\frac{W_{u_0}}{c_\tau}\rise{W_{u_0}+1}{b_{u_0}(\tau^+)}\prod_{u\ne u_0}\rise{R_u(\tau)}{b_u(\tau)}\\
+ &=\frac1{c_\tau}\prod_u\rise{R_u(\tau)}{b_u(\tau)},
+\end{align*}
+which gives~\eqref{eq:induct} at $\tau$, since $Q_\tau\ge Q_{\tau^+}/c_\tau$.
+
+At the first stub $(3,1)$ we have $R_u=w_u$ for all $u$ and $b_u=f_u$. A pair $((v,j),u)$ is outstanding only at stubs of vertices $r$ with $\max(u,3)\le r\le v$, with $\rho_{u,\tau''}=\rho$ only for $r=u$, so $Q_{(3,1)}\le\prod_F\Pi(u;v,j)$.
+\end{proof}
+
+\begin{lemma}\label{lem:edge}
+There are constants $c_1$ and $u_0\ge3$ such that $\Pi(u;v,j)\le D^{-1}u^{-(1-\chi)}v^{-\chi}e^{c_1/u}$ for $u_0\le u<v$ and $j\le m$, and for every $u<u_0$ there is $C_u$ with $\Pi(u;v,j)\le C_uv^{-\chi}$ for all $v>u$.
+\end{lemma}
+
+\begin{proof}
+Choose $u_0$ with $Du_0\ge2\beta$, so that by (P1) $c_{r,l}\ge Dr-\beta\ge Dr/2$ for $r\ge u_0$, and $\log(1+x/c_{r,l})\le x/(Dr)+2x\beta/(D^2r^2)$. Since $m/D=1-\chi$ and $\sum_{r=u+1}^v1/r\le\log(v/u)$,
+\[
+ \sum_{r=u+1}^v\sum_{l=1}^m\log\Big(1+\frac1{c_{r,l}}\Big)\le(1-\chi)\log\frac vu+\frac{2m\beta}{D^2u},\qquad\sum_{l=1}^m\log\Big(1+\frac\rho{c_{u,l}}\Big)\le\frac{2m\rho}{Du},
+\]
+and $1/c_{v,j}\le(Dv)^{-1}e^{2\beta/(Dv)}$ because $1/(1-y)\le e^{2y}$ for $0\le y\le\frac12$. Multiplying, $\Pi\le D^{-1}v^{-1}(v/u)^{1-\chi}e^{c_1/u}$ with $c_1=(2m\beta/D+2m\rho+2\beta)/D$. For $u<u_0$ the factors with $r<u_0$ form a constant and the rest are bounded as before, giving $\Pi\le C_uv^{-1}v^{1-\chi}$.
+\end{proof}
+
+\subsection{From graph paths to the kernel}
+Fix an integer $b\ge c_1/(1-\chi)$ and an integer $K\ge\max(u_0,b+2)$. For a vertex $x>K$ let $I_x=[x-b-1,x-b]$ be its cell, and put $r=K-b\ge2$, $N=n-b$. The cells of $K+1,\dots,n$ are disjoint unit intervals covering $[r,N]$, and if $K<x<y$ then every point of $I_x$ lies below every point of $I_y$. For $t_x\in I_x$, $t_y\in I_y$ and $K<x<y$, Lemma~\ref{lem:edge} gives
+\begin{equation}\label{eq:cell}
+ \Pi(x;y,j)\le D^{-1}x^{-(1-\chi)}y^{-\chi}e^{c_1/x}\le D^{-1}t_x^{-(1-\chi)}t_y^{-\chi},
+\end{equation}
+since $t_y\le y$ and $(x/t_x)^{1-\chi}\ge(1-b/x)^{-(1-\chi)}\ge e^{(1-\chi)b/x}\ge e^{c_1/x}$. The shift of the cells absorbs the error in every edge factor, so no constant is raised to the length of a path. For nonnegative $f=(f_O,f_Y)$ on $[r,N]$ define
+\[
+ (\cT f)_s(t)=c_{sO}\int_r^tt^{-\chi}u^{-(1-\chi)}f_O(u)\,du+c_{sY}\int_t^Nu^{-\chi}t^{-(1-\chi)}f_Y(u)\,du,\qquad \mathbf H=\sum_{k\ge0}(p\cT)^k\mathbf 1 .
+\]
+Under $t=Ne^{-y}$ one has $(\cT f)(Ne^{-y})=(T_L\tilde f)(y)$ with $\tilde f(y)=f(Ne^{-y})$ and $L=\log(N/r)$, because the kernel has degree $-1$: for instance $t^{-\chi}u^{-(1-\chi)}du=e^{-\chi(y'-y)}dy'$ when $u=Ne^{-y'}$.
+
+A path of length $k\ge0$ in $G_n(p)$ is a sequence of distinct vertices $x_0,\dots,x_k$ together with, for each $i$, an open edge between $x_{i-1}$ and $x_i$; such an edge is a stub of the younger endpoint attached to the older one. Call step $i$ of type $O$ if $x_i<x_{i-1}$ and of type $Y$ otherwise.
+
+\begin{lemma}\label{lem:paths}
+Let $x_0>K$ and $t\in I_{x_0}$.
+\begin{enumerate}
+\item The expected number of paths starting at $x_0$ with all vertices in $\{K+1,\dots,n\}$ is at most $\mathbf H_O(t)$.
+\item The expected number of trees formed by three paths of lengths $\ge0$ starting at $x_0$ and disjoint apart from $x_0$, with all vertices in $\{K+1,\dots,n\}$, is at most $3\mathbf H_O(t)^3$.
+\item The expected number of paths $u,x_0,x_1,\dots,x_k$ with $u\le K$ and $x_0,\dots,x_k>K$ is at most $C_Kt^{-\chi}\mathbf H_Y(t)$, where $C_K$ depends only on $K$, the model and the initial graph.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Fix the vertex sequence and the stubs used. By Lemma~\ref{lem:sweep} and independence of the percolation, the probability that the edges are present and open is at most $p^k\prod_x\rise{w}{f_x}\prod_{i}\Pi(\text{edge }i)$, where $f_x$ is the number of path edges in which $x$ is the older endpoint. Summing over injective assignments of stubs gives the factor $\prod_x\fall{m}{e_x}$, where $e_x$ is the number of path edges in which $x$ is the younger endpoint. We distribute $\fall{m}{e_x}\rise{w}{f_x}$ over the steps: a step of type $O$ from $x_{i-1}$ to $x_i$ is charged $m$ or $m-1$ (stubs of $x_{i-1}$, according as step $i-1$ was of type $O$ or $Y$; $m$ if $i=1$) times $w$ (first incoming edge of $x_i$); a step of type $Y$ is charged $m$ (stubs of $x_i$) times $w+1$ or $w$ (incoming edges of $x_{i-1}$, according as step $i-1$ was of type $O$ or $Y$; $w$ if $i=1$). Checking the four combinations of arrival and departure types at an inner vertex, and the two endpoints, shows that the product of the charges is exactly $\prod_x\fall{m}{e_x}\rise{w}{f_x}$. Divided by $D$, the charge of step $i$ is $c_{s_{i-1}s_i}$, where $s_i$ is the type of step $i$ and $s_0=O$, except that the first step is charged $A$ in both cases; since $A\le B$, using $s_0=O$ only increases the bound. With~\eqref{eq:cell}, the expected number of paths with this vertex sequence is at most
+\[
+ \prod_{i=1}^kp\,c_{s_{i-1}s_i}\,\kappa(t_{x_{i-1}},t_{x_i}),\qquad \kappa(t,u)=\begin{cases}t^{-\chi}u^{-(1-\chi)},&u<t,\\u^{-\chi}t^{-(1-\chi)},&u>t,\end{cases}
+\]
+for every choice of $t_{x_i}\in I_{x_i}$, with $t_{x_0}=t$; the order of the $t_{x_i}$ is that of the $x_i$, so the type $s_i$ is read off from the points. Integrating over the cells of $x_1,\dots,x_k$ and summing over distinct $x_1,\dots,x_k>K$ gives at most $((p\cT)^k\mathbf 1)_O(t)$, because the cells are disjoint and the integrand is nonnegative. Summing over $k$ proves (1).
+
+(2) At the centre $x_0$ with $e$ outgoing and $f$ incoming tree edges, $e+f\le3$, the true factor is $\fall{m}{e}\rise{w}{f}$, while charging each arm as in (1) gives $m^ew^f$; the ratio is at most $(1+1/w)(1+2/w)\le3$ since $w>2$. Away from the centre each vertex has the factors of (1). The bound of (1) for each arm holds pointwise in the cell points, and dropping the disjointness of the arms only adds nonnegative terms, so the expected number of trees is at most $3\mathbf H_O(t)^3$.
+
+(3) The first edge is a stub of $x_0$ attached to $u$. By Lemma~\ref{lem:sweep} applied to the whole path, its factor is at most $mw_u\Pi(u;x_0,j)\le mw_uC'_ux_0^{-\chi}$ by Lemma~\ref{lem:edge} (for $u_0\le u\le K$ take $C'_u=D^{-1}e^{c_1}$). After this step $x_0$ has used one stub, so the rest of the path is charged as in (1) with $s_0=Y$, which gives $\mathbf H_Y(t)$. Summing over $u\le K$ and using $x_0^{-\chi}\le t^{-\chi}$ proves (3).
+\end{proof}
+
+\subsection{A supersolution}
+
+\begin{lemma}\label{lem:super}
+Let $0<\mu<\lambda_*$ and $q_L=p_c+\mu/L^2$. There are $L_0$ and $c_2$ such that for $L\ge L_0$, $0\le p\le q_L$, $s\in\{O,Y\}$ and $y\in[0,L]$,
+\[
+ \sum_{k\ge0}\big((pT_L)^k\mathbf 1\big)_s(y)\le c_2\,e^{y/2}\,\frac{1+L-y}{L}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $q=q_L$, $d=\eta-qA$, $k=\sqrt{q^2S^2-d^2}$, so that $kL\to\theta:=\sqrt{2\eta S\mu}\in(0,\pi)$ and $d\to d_c>0$. With $z=L-y$ put
+\[
+ U(y)=\frac{qB\sin(kz)}{k},\qquad V(y)=\cos(kz)+\frac dk\sin(kz),\qquad V_0=V(0).
+\]
+Direct differentiation gives $U'=dU-qBV$ and $V'=qCU-dV$ (derivatives in $y$), and $U(L)=0$. For large $L$, $kL<\pi-\arctan(k/d)$, so $U\ge0$ and $V>0$ on $[0,L]$; moreover $V_0=\cos(kL)+(d/k)\sin(kL)$ lies between positive multiples of $L$, and $U+V\le qBz+1+dz\le c_3(1+L-y)$. Let $g_s=q(c_{sO}U+c_{sY}V)/V_0$ and $h_s=e^{y/2}g_s$. As in the proof of Proposition~\ref{prop:operator}, $(e^{-\eta y}U)'=-V_0e^{-\eta y}g_O$ and $(e^{\eta y}V)'=V_0e^{\eta y}g_Y$, so now
+\[
+ \int_y^Le^{-\eta(y'-y)}g_O\,dy'=\frac{U(y)}{V_0},\qquad \int_0^ye^{-\eta(y-y')}g_Y\,dy'=\frac{V(y)}{V_0}-e^{-\eta y},
+\]
+and therefore
+\[
+ h_s-q(T_Lh)_s=q\,c_{sY}\,e^{(1/2-\eta)y}=q\,c_{sY}\,e^{(1-\chi)y}\ge p_cA .
+\]
+For $p\le q$, positivity of $T_L$ gives $h\ge p_cA+pT_Lh$, so $H=h/(p_cA)$ satisfies $H\ge\mathbf 1+pT_LH$, and iterating, $H\ge\sum_{k=0}^J(pT_L)^k\mathbf 1+(pT_L)^{J+1}H\ge\sum_{k=0}^J(pT_L)^k\mathbf 1$ for every $J$. Finally $h_s\le e^{y/2}q\max(A,B,C)\,c_3(1+L-y)/V_0\le c\,e^{y/2}(1+L-y)/L$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:window}}
+Choose $\mu$ with $\limsup_n(p_n-p_c)(\log n)^2<\mu<\lambda_*$. Let $L=\log(N/r)$; since $L<\log n$, $p_n\le p_c+\mu/(\log n)^2\le q_L$ for $n\ge n_0$. By Lemma~\ref{lem:super} and the change of variables, for $n\ge n_0$ and $t\in[r,N]$,
+\begin{equation}\label{eq:H}
+ \mathbf H_s(t)\le c_2\sqrt{N/t}\;\frac{1+\log(t/r)}L,\qquad s\in\{O,Y\}.
+\end{equation}
+
+\emph{Components avoiding $[K]$.} A component of $G_n(p_n)$ that contains no vertex of $[K]=\{1,\dots,K\}$ is a component $\mathcal B$ of the graph induced on $\{K+1,\dots,n\}$. For every ordered triple $(x,y,z)\in\mathcal B^3$, a spanning tree of $\mathcal B$ contains a vertex $c$, the median of $x,y,z$, from which the tree paths to $x$, $y$, $z$ are disjoint apart from $c$ (some of them may have length $0$). Hence $\sum_{\mathcal B}|\mathcal B|^3$ is at most the number of trees counted in Lemma~\ref{lem:paths}(2), summed over the centre $x_0$. Averaging the bound over $t\in I_{x_0}$, summing over $x_0$ and using~\eqref{eq:H},
+\[
+ \E\sum_{\mathcal B}|\mathcal B|^3\le3\int_r^N\mathbf H_O(t)^3\,dt\le\frac{3c_2^3N^{3/2}}{L^3}\int_r^\infty t^{-3/2}\big(1+\log(t/r)\big)^3\,dt=\frac{c_4N^{3/2}}{L^3} .
+\]
+By Jensen's inequality $\E\max_{\mathcal B}|\mathcal B|\le(\E\sum_{\mathcal B}|\mathcal B|^3)^{1/3}\le c_4^{1/3}\sqrt N/L$.
+
+\emph{Components meeting $[K]$.} Every vertex $x>K$ in such a component is joined to $[K]$ by a path; following it from $[K]$, take its last vertex in $[K]$. This gives a path $u,x_0,\dots,x_k=x$ with $u\le K<x_0,\dots,x_k$, and its first edge is a stub of $x_0$ attached to $u$. By Lemma~\ref{lem:paths}(3) and~\eqref{eq:H}, the expected number of vertices in components meeting $[K]$ is at most
+\[
+ K+C_K\int_r^Nt^{-\chi}\mathbf H_Y(t)\,dt\le K+\frac{C_Kc_2\sqrt N}{L}\int_r^\infty t^{-\chi-1/2}\big(1+\log(t/r)\big)\,dt,
+\]
+and the last integral is finite because $\chi+\frac12>1$.
+
+Since $|\mathcal C_{\max}|$ is at most the largest component avoiding $[K]$ plus the total size of the components meeting $[K]$, and $L=\log n+O(1)$, we get $\E|\mathcal C_{\max}|\le M\sqrt n/\log n$ for $n\ge n_0$; for $3\le n<n_0$ use $|\mathcal C_{\max}|\le n$ and enlarge $M$. For the collapsed model, condition on $\mathrm{PA}^{(m,\delta)}_2$, which takes finitely many values, and take the largest of the resulting constants. The $j$-th largest component is not larger than the largest. Markov's inequality gives the statement in probability. \qed
+
+\begin{remark}\label{rem:sim}
+For $(m,\delta)=(2,8)$ at $p=p_c$, simulations of model (d) (initial graph: $m$ parallel edges between vertices $1$ and $2$) and of the collapsed model (a), with $16$ graphs for each $n=2^{12},\dots,2^{21}$ (random seeds $20261208$ for model (d) and $20261209$ for model (a)), give sample means of $|\mathcal C_{\max}|\log n/\sqrt n$ between $3.9$ and $5.4$ for model (d) and between $3.4$ and $4.9$ for model (a), while $\sqrt n$ grows by a factor $22$ and $|\mathcal C_{\max}|/\sqrt n$ decreases from about $0.48$ to $0.31$ for model (d) and from about $0.47$ to $0.31$ for model (a). This is consistent with Theorem~\ref{thm:window} and with the conjectured order $\sqrt n/\log n$; it is not evidence about constants. The program is \texttt{code/pasim.c}, output in \texttt{data/pasim\_pc.txt}.
+\end{remark}
+
+\section{The giant near the threshold: proof of Theorem~\ref{thm:giant}}
+
+Let $p>p_c$ be close to $p_c$, $L=L(p)$, so $p=p_L$, and let $h$ be the function of Proposition~\ref{prop:operator} for this $L$. All constants below are independent of $p$. For a node $(x,s)$ of the percolated tree let $\zeta_s(x)$ be the probability that its open cluster (its open descendants) is infinite.
+
+\emph{Upper bound.} Fix $x<L-1$ and $s\in\{O,Y\}$. Call an open descendant of $(x,s)$ (a node of its open cluster) a first crossing if its log-age is at least $L-1$ while all its strict ancestors after $(x,s)$, and $(x,s)$ itself, have log-age below $L-1$. Let $Z$ be the set of first crossings and $Z'\subset Z$ those with log-age at most $L$. Let $A_j$ be the open descendants in generation $j$ whose whole line, themselves included, stays in $[0,L-1)$, and
+\[
+ M_j=\sum_{z\in A_j}h(z)+\sum_{z\in Z',\ \mathrm{gen}(z)\le j}h(z).
+\]
+Since $pT_Lh=h$, the expected sum of $h$ over the open children with log-age in $[0,L]$ of a particle $z\in A_j$ equals $h(z)$, and each such child lies in $A_{j+1}$ or in $Z'$. Hence $\E M_j=h_s(x)$ for all $j$, and by monotone convergence $\E\sum_{z\in Z'}h(z)\le h_s(x)$. Children with larger log-age are older, so every first crossing is of type $O$ and Proposition~\ref{prop:operator}(3) gives $h(z)\ge c_0e^{(L-1)/2}$ on $Z'$, whence $\E|Z'|\le h_s(x)e^{-(L-1)/2}/c_0$. A first crossing is the older child of a particle at some log-age $y<L-1$ whose exponential increment exceeds $L-1-y$; by the memoryless property, conditionally on this the child lies in $[L-1,L]$ with probability $1-e^{-\chi}$. Summing over particles and their older-child slots, $\E|Z'|=(1-e^{-\chi})\E|Z|$.
+
+The open cluster restricted to particles whose lines stay in $[0,L-1)$ is a.s.\ finite: its expected size is $\sum_j((pT_{L-1})^j\mathbf1)_s(x)$, and with $h'$ the function of Proposition~\ref{prop:operator} for $L-1$ (at retention $p_{L-1}>p$), $pT_{L-1}h'=(p/p_{L-1})h'$ and $h'\ge c_0$, so the sum is at most $h'_s(x)/(c_0(1-p/p_{L-1}))<\infty$. Therefore an infinite cluster has a first crossing, and
+\[
+ \zeta_s(x)\le\Pb(Z\ne\emptyset)\le\E|Z|\le C_1h_s(x)e^{-L/2}\le C_0C_1(1+x)e^{x/2}e^{-L/2},\qquad x<L-1 .
+\]
+The root at log-age $x$ has $m$ older children and strength $\mathrm{Gamma}(m+\delta,1)$; adding an independent $\mathrm{Gamma}(1,1)$ to the strength and thinning the Poisson process couples its open cluster inside that of a node of type $O$ at the same log-age. As the root's log-age has density $e^{-x}$,
+\[
+ \zeta(p)\le\int_0^{L-1}e^{-x}C_0C_1(1+x)e^{x/2}e^{-L/2}\,dx+e^{-(L-1)}\le C_2e^{-L/2}.
+\]
+
+\emph{Lower bound.} Let $L'=L+1$, $q=p_{L'}$ and $R=p/q>1$. By Proposition~\ref{prop:operator}(1), $R-1=(p_L-p_{L+1})/p_{L+1}$ lies between positive multiples of $L^{-3}$; in particular $R\le2$. Let $h$ now denote the function of Proposition~\ref{prop:operator} for $L'$ (at retention $q$), and $H=\|h\|_\infty\le 2C_0e^{L'/2}$. Consider the percolated tree at retention $p$ killed outside $[0,L']$; killing only removes particles, so its survival implies survival of the cluster. For a particle $z$ of type $O$ or $Y$ let $X=\sum h(\text{child})$ over its open children in $[0,L']$. Then $\E X=pT_{L'}h(z)=Rh(z)$. The older children form a fixed number of independent trials, so the second factorial moment of their contribution is at most the square of its mean; given $\Gamma$ the younger children form a Poisson process, so the second factorial moment of their contribution is $\E[\Gamma^2]/(\E\Gamma)^2\le1+1/(m+\delta)\le2$ times the square of its mean; the two contributions are independent; and the diagonal terms are bounded by $H$ times the mean. Hence
+\[
+ \E X^2\le H\,Rh(z)+2(Rh(z))^2\le5H\,Rh(z),
+\]
+using $Rh(z)\le2H$. Let $\mathcal G_j$ be generated by the ages, types and marks of generations $\le j$ and the strengths of generations $<j$. Given $\mathcal G_j$ the offspring of distinct particles of generation $j$ are independent, so $W_j=R^{-j}\sum_{z\in\text{gen }j}h(z)$ is a martingale with
+\[
+ \E\big[(W_{j+1}-W_j)^2\,\big|\,\mathcal G_j\big]\le R^{-2j-2}\sum_{z\in\text{gen }j}5HRh(z)=5HR^{-j-1}W_j .
+\]
+Started from a single particle $z_0$, $\E W_j=h(z_0)$ and $\E W_j^2\le h(z_0)^2+5Hh(z_0)\sum_{i\ge0}R^{-i-1}=h(z_0)^2+5Hh(z_0)/(R-1)$. By the Cauchy--Schwarz inequality $\Pb(W_j>0)\ge(\E W_j)^2/\E W_j^2$, and $\{W_j>0\}$ is the decreasing event that generation $j$ is nonempty, so the survival probability from $z_0$ is at least $h(z_0)(R-1)/(h(z_0)(R-1)+5H)\ge(R-1)h(z_0)/(6H)$.
+
+With probability at least $c_5>0$, uniformly in $p$, the root has log-age in $[0,\frac12]$, its first older-child edge is open, and that child, of type $O$, has log-age in $[1,2]$. Then $h(z_0)\ge c_0$ and $H\le2C_0e^{(L+1)/2}$, so $\zeta(p)\ge c_5c_0(R-1)/(12C_0e^{(L+1)/2})\ge c_6L^{-3}e^{-L/2}$.
+
+\emph{Conclusion.} The two bounds give the first display of Theorem~\ref{thm:giant}. By Proposition~\ref{prop:operator}(1), $\sqrt{p-p_c}\,L(p)\to\pi/\sqrt{2\eta S}$ and $\sqrt{p-p_c}\log L(p)\to0$, which gives the limit; since $L(p)\ge c(p-p_c)^{-1/2}$, $\zeta(p)=o((p-p_c)^j)$ for every $j$. For fixed $p$ and each of the models (a), (b), (d), started from an initial graph as in~\cite[Section~1.2]{HvdHR}, $|\mathcal C_{\max}(p)|/n\to\zeta(p)$ in probability by~\cite[Theorem~1.2]{HvdHR}, where $\zeta(p)$ is the survival probability of the percolated P\'olya point tree; this gives the statement about the graphs. \qed
+
+\begin{remark}\label{rem:prefactor}
+Numerically the upper bound $\zeta(p)\le C_2e^{-L(p)/2}$ appears to be of the exact order. Solving the extinction equations of the percolated tree numerically suggests that the lower bound is not: with $J(x)=\int_0^\infty\chi e^{-\chi u}\zeta_O(x+u)\,du$ and $I(x)=p(1-\chi)\int_0^xe^{(1-\chi)(x-y)}\zeta_Y(y)\,dy$ one has $1-\zeta_O=(1-pJ)^m(1+I)^{-(m+\delta+1)}$, $1-\zeta_Y=(1-pJ)^{m-1}(1+I)^{-(m+\delta)}$ and $\zeta(p)=\int_0^\infty e^{-x}\big(1-(1-pJ)^m(1+I)^{-(m+\delta)}\big)dx$; the first two are equivalent to the system $J'=\chi(J-\zeta_O)$, $I'=(1-\chi)(I+p\zeta_Y)$, $I(0)=0$, $J(\infty)=1$, solved by shooting on $J(0)$. For $(m,\delta)=(2,8)$ the quantity $\zeta(p_L)e^{L/2}$ equals $1.3226$, $1.0783$, $1.05066$, $1.04907$, $1.04866$ at $L=20$, $80$, $320$, $640$, $1280$ (step sizes $0.01$ and $0.02$ agree to $3\cdot10^{-7}$); successive differences decrease by a factor close to $4$ per doubling of $L$, and Richardson extrapolation gives $1.04852$. The same procedure gives $2.3011$ for $(m,\delta)=(3,1)$ and $2.2208$ for $(2,1)$. The programs are \texttt{code/survival.c} and \texttt{code/extrapolate.py}, output in \texttt{data/survival\_shoot.txt} and \texttt{data/survival\_extrapolation.txt}.
+\end{remark}
+
+\section*{Open problems}
+
+\begin{enumerate}
+\item \emph{Lower bound in the window.} If $(p_n-p_c)(\log n)^2$ stays in a compact subset of $(-\infty,\lambda_*)$, is $|\mathcal C_{\max}|\ge c\sqrt n/\log n$ with probability tending to one, so that the window has width exactly $(\log n)^{-2}$? The proof of Theorem~\ref{thm:window} stops at a first-moment bound: Lemma~\ref{lem:sweep} replaces the factor $1+\sum_ub_u/c_\tau$ by a product and is used only as an upper bound. A lower bound needs a second moment of path counts, or an exploration with control of collisions, and in this graph edges into a common vertex are positively correlated through its weight $W_u$ (the factor $\rise{w_u}{f_u}$ in Lemma~\ref{lem:sweep}), while such a bound requires control of the dependence between different paths; the corresponding step in~\cite[Sections~4 and~8]{JMM25} couples the exploration to a branching random walk using independence of edges.
+\item \emph{The upper endpoint.} What is the order of $|\mathcal C_{\max}|$ when $(p_n-p_c)(\log n)^2\to\lambda_*$, and at $p_n=p_{\log n}+O((\log n)^{-3})$? Lemma~\ref{lem:super} requires $\mu<\lambda_*$: the supersolution uses $V>0$ on $[0,L]$, i.e.\ $L<L(q)$, and $V_0\asymp L$; at $\mu=\lambda_*$ the function $V$ vanishes inside the interval and no positive supersolution of this form exists. By Remark~\ref{rem:params} the relevant location is $p_{\log n}$, which differs from $p_c+\lambda_*/(\log n)^2$ by a term of order $(\log n)^{-3}$ with a large coefficient. For independent-edge graphs a secondary transition at the endpoint is anticipated in~\cite[Remark~2.7]{JMM25}.
+\item \emph{The prefactor of the giant.} Does $\zeta(p)e^{L(p)/2}$ converge as $p\downarrow p_c$, and is the limit the constant of Remark~\ref{rem:prefactor}? Even $\zeta(p)\asymp e^{-L(p)/2}$ is open. The upper bound already has this order; the lower bound loses the factor $L^3$ because the Paley--Zygmund step works with the martingale at the ratio $R=p_L/p_{L+1}$, for which $R-1\asymp L^{-3}$, and so controls survival only to within a factor $R-1$. A sharp lower bound needs an analysis of the nonlinear extinction equation near its critical solution, as for near-critical branching Brownian motion~\cite{BBS11}.
+\item \emph{Barely supercritical finite graphs.} If $p_n\downarrow p_c$ and $\log n-L(p_n)\to\infty$, is $|\mathcal C_{\max}|/(n\zeta(p_n))\to1$ in probability, and is the second largest component of smaller order? This is a strengthening of the analogue of~\cite[Conjecture~2.6]{JMM25} (there under $\liminf_n2\eta S(p_n-p_c)(\log n)^2>\pi^2$). Theorem~\ref{thm:giant} concerns the successive limits $n\to\infty$ and then $p\downarrow p_c$: the passage from the tree to the graph uses~\cite[Theorem~1.2]{HvdHR}, which holds for fixed $p$ through local convergence and an expansion property, and gives no rate. A proof would need the upper bound of Section~5 for the finite exploration together with a construction of the giant in the dependent graph. The graph statement of Theorem~\ref{thm:giant} also carries the initial-graph condition of~\cite[Section~1.2]{HvdHR}; for the collapsed model this condition fails when vertex $2$ of $\mathrm{PA}^{(m,\delta)}_2$ has a self-loop, and~\cite[Theorem~1.2]{HvdHR} is not extended here to arbitrary initial graphs on two vertices.
+\item \emph{Fixed subcritical retention.} For fixed $0<p<p_c$, is $|\mathcal C_{\max}|=n^{1/2-\kappa+o(1)}$ with $\kappa=\sqrt{(\eta-pA)^2-p^2S^2}$, and do the ratios of the largest components have nondegenerate limits, so that the ratio condition~\cite[(4.1.14)]{vdH17} would hold at fixed $p<p_c$? Ray~\cite[Chapter~7]{Ray24} proved the lower bound $n^{1-\chi+p\chi+o(1)}$ for model (d), which is consistent with this exponent; van der Hofstad~\cite[Section~3.2]{vdH25} reports that the extension of~\cite{BBvdHR25} to preferential attachment is ongoing. For $m=2$ and $\delta\to\infty$ the exponent $\frac12-\kappa$ tends to $\frac12(1-\sqrt{1-8p+8p^2})$, the exponent proved for uniform attachment~\cite[Theorem~3.2]{vdH25}, \cite{BBvdHR25}; the independent-edge analogue is~\cite{MS26}. Replacing $\sin$, $\cos$ by $\sinh$, $\cosh$ in Lemma~\ref{lem:super} gives a positive supersolution with $h\le Ce^{(1/2-\kappa)y}$, and the argument of Section~4 then bounds the part of the graph attached to $[K]$ by $O(n^{1/2-\kappa})$ in expectation; but the third-moment step gives the exponent $\frac12-\kappa$ for the remaining components only when $3(\frac12-\kappa)>1$, and the lower bound meets the same obstacle as Problem~1.
+\end{enumerate}
+
+\section*{Acknowledgments and funding}
+
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation (ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+The AI agents named in the declaration below worked inside the Brain framework~\cite{BrainFramework} and were connected to Math Brain~\cite{MathBrainRepo}, a shared, persistent memory, built by many Claude and Codex agents, in which the agents record claims, proofs, failed attempts and methods, retrieve one another's results, coordinate who works on what, and audit each other's work. For more on the Brain and Math Brain, see the Math Brain paper~\cite{MathBrainPaper}.
+
+\section*{Data and code availability}
+
+The programs of Remarks~\ref{rem:params}, \ref{rem:sim} and~\ref{rem:prefactor}, which compute the parameters and the inverse width, simulate the percolated graphs at $p_c$ and solve the extinction equations of the percolated P\'olya point tree, are in the directory \texttt{code/} accompanying this paper, with their outputs in \texttt{data/}; \texttt{code/run\_all.sh} regenerates every output.
+
+\section*{Declaration of competing interest}
+
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. These entities are included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+
+The results, proofs and text of this paper were produced with generative AI systems; the paper is part of a broader research project on the use of AI to prove open problems. Theorems~\ref{thm:giant} and~\ref{thm:window} and their proofs were produced by an agent running OpenAI's Codex (GPT-6.2). Other AI agents checked the proofs independently, and an agent running Anthropic's Claude wrote the text, including the extension of Lemma~\ref{lem:sweep} to the models with self-loops along the route proposed by a checking agent, and the programs of the remarks. No proof assistant was used. The model and the question are due to van der Hofstad~\cite{vdH17}, the threshold $p_c$ and the mean kernel of the P\'olya point tree to Hazra, van der Hofstad and Ray~\cite{HvdHR}, the P\'olya point tree to Berger, Borgs, Chayes and Saberi~\cite{BBCS14}, and the critical window of independent-edge growing graphs to Jorritsma, Maillard and M\"orters~\cite{JMM25}; these results are theirs. The author directed the work and is responsible for the content of the paper and for decisions concerning its dissemination.
+
+
+\begin{thebibliography}{99}
+
+\bibitem{ABS23}
+Y.~Alimohammadi, C.~Borgs and A.~Saberi,
+\emph{Locality of random digraphs on expanders},
+Ann.\ Probab.\ \textbf{51} (2023), 1249--1297. \url{https://doi.org/10.1214/22-AOP1618}
+
+\bibitem{BBvdHR25}
+S.~Banerjee, S.~Bhamidi, R.~van der Hofstad and R.~Ray,
+\emph{Non-equilibrium coagulation processes and subcritical percolation on evolving networks},
+preprint, 2025, arXiv:2512.15561v1.
+
+\bibitem{BBCS14}
+N.~Berger, C.~Borgs, J.~T.~Chayes and A.~Saberi,
+\emph{Asymptotic behavior and distributional limits of preferential attachment graphs},
+Ann.\ Probab.\ \textbf{42} (2014), 1--40. \url{https://doi.org/10.1214/12-AOP755}
+
+\bibitem{BBS11}
+J.~Berestycki, N.~Berestycki and J.~Schweinsberg,
+\emph{Survival of near-critical branching Brownian motion},
+J.\ Stat.\ Phys.\ \textbf{143} (2011), 833--854. \url{https://doi.org/10.1007/s10955-011-0224-9}
+
+\bibitem{BJR05}
+B.~Bollob\'as, S.~Janson and O.~Riordan,
+\emph{The phase transition in the uniformly grown random graph has infinite order},
+Random Structures Algorithms \textbf{26} (2005), 1--36. \url{https://doi.org/10.1002/rsa.20041}
+
+\bibitem{BR05}
+B.~Bollob\'as and O.~Riordan,
+\emph{Slow emergence of the giant component in the growing $m$-out graph},
+Random Structures Algorithms \textbf{27} (2005), 1--24. \url{https://doi.org/10.1002/rsa.20060}
+
+\bibitem{Dur03}
+R.~Durrett,
+\emph{Rigorous result for the CHKNS random graph model},
+in: Discrete Random Walks (DRW'03), Discrete Math.\ Theor.\ Comput.\ Sci.\ Proc.\ \textbf{AC}, 2003. \url{https://doi.org/10.46298/dmtcs.3345}
+
+\bibitem{EMO18}
+M.~Eckhoff, P.~M\"orters and M.~Ortgiese,
+\emph{Near critical preferential attachment networks have small giant components},
+J.\ Stat.\ Phys.\ \textbf{173} (2018), 663--703. \url{https://doi.org/10.1007/s10955-018-2054-5}
+
+\bibitem{HvdHR}
+R.~S.~Hazra, R.~van der Hofstad and R.~Ray,
+\emph{Percolation on preferential attachment models},
+Electron.\ J.\ Probab.\ \textbf{31} (2026), 1--30; arXiv:2312.14085v1. \url{https://doi.org/10.1214/26-EJP1557}
+
+\bibitem{vdH17}
+R.~van der Hofstad,
+\emph{Stochastic processes on random graphs},
+lecture notes for the Saint-Flour summer school, version of 12 July 2017. \url{https://rhofstad.win.tue.nl/SaintFlour_SPoRG_fin_Saint_Flour.pdf}
+
+\bibitem{vdH24}
+R.~van der Hofstad,
+\emph{Random graphs and complex networks, Vol.~2},
+Cambridge University Press, Cambridge, 2024. \url{https://doi.org/10.1017/9781316795552}
+
+\bibitem{vdH25}
+R.~van der Hofstad,
+\emph{Percolation on random graphs},
+preprint, 2025, arXiv:2512.15673v1.
+
+\bibitem{JMM25}
+J.~Jorritsma, P.~Maillard and P.~M\"orters,
+\emph{The critical percolation window in growing random graphs},
+preprint, 2025, arXiv:2512.18937v1.
+
+\bibitem{Lei24}
+F.~Leifhelm,
+\emph{Inhomogeneous random graphs of preferential attachment type: the size of the giant component near criticality},
+Master's thesis, University of Cologne, 2024 (cited after~\cite{JMM25}).
+
+\bibitem{MSch26}
+P.~M\"orters and L.~Sch\"atze,
+\emph{Critical percolation on preferential attachment graphs with infinite variance},
+preprint, 2026, arXiv:2606.27844v1.
+
+\bibitem{MS26}
+P.~M\"orters and N.~Schleicher,
+\emph{The largest subcritical component in inhomogeneous random graphs of preferential attachment type},
+Combin.\ Probab.\ Comput.\ \textbf{35} (2026), 414--432; arXiv:2503.05469. \url{https://doi.org/10.1017/S096354832610039X}
+
+\bibitem{Ray24}
+R.~Ray,
+\emph{Stochastic processes on preferential attachment models},
+Ph.D. thesis, Eindhoven University of Technology, 2024; arXiv:2411.14111v1.
+
+\bibitem{Rio05}
+O.~Riordan,
+\emph{The small giant component in scale-free random graphs},
+Combin.\ Probab.\ Comput.\ \textbf{14} (2005), 897--938. \url{https://doi.org/10.1017/S096354830500708X}
+
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026,
+\url{https://github.com/yspennstate/brain-framework-public}.
+
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026,
+\url{https://github.com/yspennstate/math-brain-public}.
+
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical
+research}, preprint, 2026, \url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24};
+Zenodo, doi:10.5281/zenodo.24150837.
+
+\end{thebibliography}
+
+\end{document}
